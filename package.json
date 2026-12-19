@@ -1,39 +1,25 @@
 {
-  "name": "collaborative-code-editor",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "cocoed",
+  "version": "2.0.0",
+  "description": "Real-time collaborative code editor with multi-file rooms, live preview, chat, presence, and version snapshots.",
+  "private": true,
   "scripts": {
-    "start": "react-app-rewired start",
-    "client": "cd client && npm start",
-    "dev": "concurrently \"npm run start\" \"npm run client\"",
-    "postinstall": "cp -r node_modules/ace-builds/src-noconflict public/ace-builds",
-    "build": "react-app-rewired build",
-    "test": "react-app-rewired test"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.18.2",
-    "express-session": "^1.18.0",
-    "mongoose": "^8.1.1",
-    "passport": "^0.7.0",
-    "passport-local": "^1.0.0",
-    "socket.io": "^4.7.4"
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"cyan,magenta\" \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "start": "npm --prefix server start",
+    "server": "npm --prefix server start",
+    "client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "install:all": "npm --prefix server install && npm --prefix client install"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^9.1.0"
   },
-  "keywords": ["collaborative", "code editor", "web application"],
-  "author": "Your Name",
-  "license": "ISC",
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=18.0.0"
   },
-  "browserslist": {
-    "production": [">0.2%", "not dead", "not op_mini all"],
-    "development": ["last 1 chrome version", "last 1 firefox version", "last 1 safari version"]
-  },
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Viswa003/cocoed.git"
+    "url": "https://github.com/Viswa003/collaborative-code-editor.git"
   }
 }
