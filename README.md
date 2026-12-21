@@ -1,6 +1,6 @@
-# CoCoEd — Real-Time Collaborative Code Editor
+# Coled — Real-Time Collaborative Code Editor
 
-CoCoEd v2 is a refactored, full-stack collaborative IDE built with **React 18 + Vite**, **Node.js + Express**, **Socket.io**, **MongoDB + Mongoose**, and **Ace Editor**.
+Coled v2 is a refactored, full-stack collaborative IDE built with **React 18 + Vite**, **Node.js + Express**, **Socket.io**, **MongoDB + Mongoose**, and **Ace Editor**.
 
 ## Features
 

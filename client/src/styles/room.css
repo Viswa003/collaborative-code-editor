@@ -3,7 +3,7 @@
   width: 100vw;
   display: flex;
   flex-direction: column;
-  background: var(--bg-app);
+  background: transparent;
   overflow: hidden;
 }
 
@@ -16,8 +16,12 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 14px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur-lg);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  border-bottom: 1px solid var(--border-default);
+  box-shadow: var(--glass-highlight);
+  z-index: 40;
 }
 
 .room-header-left,
@@ -118,8 +122,10 @@
 .sidebar-left {
   width: 230px;
   flex-shrink: 0;
-  background: var(--bg-surface);
-  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur-lg);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  border-right: 1px solid var(--border-default);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -260,8 +266,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: var(--bg-surface-elevated);
-  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--border-default);
   padding-right: 10px;
 }
 
@@ -356,8 +364,10 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 12px;
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--border-default);
   font-size: 11px;
   color: var(--text-muted);
   font-family: var(--font-mono);
@@ -384,7 +394,9 @@
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur-lg);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
   border-top: 1px solid var(--border-default);
 }
 
@@ -484,8 +496,10 @@
 .sidebar-right {
   width: 310px;
   flex-shrink: 0;
-  background: var(--bg-surface);
-  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur-lg);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  border-left: 1px solid var(--border-default);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -777,23 +791,45 @@
 }
 
 /* =========================================================
-   Live Named Remote Cursors inside Ace Editor
+   Unclipped Live Remote Cursors & Line-Owner Overlay
    ========================================================= */
-.ace_marker-layer .remote-selection {
+.remote-cursors-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.remote-line-highlight {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+  border-left: 3px solid transparent;
+  transition: top 70ms linear, background 180ms ease;
+  z-index: 2;
+}
+
+.remote-line-highlight.typing {
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.04);
+}
+
+.remote-selection {
   position: absolute;
   pointer-events: none;
   border-radius: 2px;
-  z-index: 4;
+  z-index: 3;
 }
 
-.ace_marker-layer .remote-cursor-wrapper {
+.remote-cursor-wrapper {
   position: absolute;
   pointer-events: none;
-  z-index: 20;
+  transition: top 70ms linear, left 70ms linear;
+  z-index: 10;
   overflow: visible;
 }
 
-.ace_marker-layer .remote-cursor-caret {
+.remote-cursor-caret {
   position: absolute;
   top: 0;
   left: 0;
@@ -804,40 +840,81 @@
 
 @keyframes remoteCaretBlink {
   0%, 48% { opacity: 1; }
-  52%, 100% { opacity: 0.55; }
+  52%, 100% { opacity: 0.45; }
 }
 
-.ace_marker-layer .remote-cursor-label {
+.remote-cursor-label {
   position: absolute;
   left: -1px;
   padding: 1px 7px;
-  border-radius: 4px 4px 4px 0;
+  border-radius: 5px 5px 5px 0;
   color: #ffffff;
   font-family: var(--font-sans);
   font-size: 10.5px;
   font-weight: 600;
   line-height: 15px;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
   letter-spacing: 0.01em;
   pointer-events: none;
-  z-index: 25;
+  z-index: 12;
 }
 
-.ace_marker-layer .remote-cursor-label.above {
+.remote-cursor-label.above {
   bottom: 100%;
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 }
 
-.ace_marker-layer .remote-cursor-label.below {
+.remote-cursor-label.below {
   top: 100%;
-  margin-top: 1px;
-  border-radius: 0 4px 4px 4px;
+  margin-top: 2px;
+  border-radius: 0 5px 5px 5px;
 }
 
-.ace_marker-layer .remote-cursor-typing {
-  margin-left: 3px;
-  opacity: 0.9;
+.remote-cursor-typing {
+  font-weight: 500;
+  opacity: 0.92;
+  animation: pulseDot 0.9s infinite;
+}
+
+.remote-inline-line-tags {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  transition: top 70ms linear, left 70ms linear;
+  z-index: 8;
+}
+
+.remote-inline-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 15px;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.remote-inline-tag.typing {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+.remote-inline-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.remote-inline-tag.typing .remote-inline-dot {
   animation: pulseDot 0.9s infinite;
 }
 
@@ -851,8 +928,11 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 16px;
-  background: linear-gradient(90deg, rgba(99, 102, 241, 0.18), rgba(139, 92, 246, 0.14));
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.22), rgba(139, 92, 246, 0.16));
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--accent-border);
+  box-shadow: var(--glass-highlight);
   font-size: 13px;
   color: var(--text-primary);
   animation: fadeIn 180ms ease;
@@ -979,21 +1059,20 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background:
-    radial-gradient(circle at 30% 25%, rgba(99, 102, 241, 0.16), transparent 45%),
-    radial-gradient(circle at 75% 80%, rgba(139, 92, 246, 0.12), transparent 50%),
-    var(--bg-app);
+  background: transparent;
 }
 
 .gate-card {
   width: 100%;
   max-width: 420px;
   background: var(--bg-surface);
+  backdrop-filter: var(--glass-blur-lg);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-xl);
   padding: 32px;
   text-align: center;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), var(--glass-highlight-strong);
   animation: fadeIn 200ms ease;
 }
 

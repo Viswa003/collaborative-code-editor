@@ -9,7 +9,7 @@ export function InviteModal({ room, isHost, onClose }) {
 
   const inviteUrl = `${window.location.origin}/room/${room?.roomId}`;
   const passcodeLine = isHost && room?.passcode ? `\nPasscode: ${room.passcode}` : '';
-  const fullInviteText = `Join my CoCoEd coding room: "${room?.name}"\nLink: ${inviteUrl}\nRoom Code: ${room?.roomId}${passcodeLine}`;
+  const fullInviteText = `Join my Coled coding room: "${room?.name}"\nLink: ${inviteUrl}\nRoom Code: ${room?.roomId}${passcodeLine}`;
 
   const copy = async (text, setter) => {
     try {

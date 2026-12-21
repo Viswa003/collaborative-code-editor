@@ -3,17 +3,29 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', Menlo, Monaco, Consolas, monospace;
 
-  --bg-app: #090d16;
-  --bg-surface: #0f1623;
-  --bg-surface-elevated: #151d2e;
-  --bg-surface-hover: #1c263b;
-  --bg-input: #0b111d;
-  --bg-glass: rgba(15, 22, 35, 0.78);
-  --bg-overlay: rgba(3, 6, 12, 0.72);
+  --bg-app: #070a12;
+  --bg-surface: rgba(16, 22, 36, 0.56);
+  --bg-surface-elevated: rgba(24, 33, 52, 0.6);
+  --bg-surface-hover: rgba(148, 163, 184, 0.14);
+  --bg-input: rgba(8, 12, 22, 0.58);
+  --bg-glass: rgba(13, 18, 31, 0.52);
+  --bg-overlay: rgba(4, 7, 15, 0.55);
 
-  --border-subtle: rgba(148, 163, 184, 0.12);
-  --border-default: rgba(148, 163, 184, 0.2);
-  --border-strong: rgba(148, 163, 184, 0.32);
+  --glass-blur: blur(26px) saturate(185%);
+  --glass-blur-sm: blur(18px) saturate(170%);
+  --glass-blur-lg: blur(36px) saturate(200%);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --glass-highlight-strong: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  --ambient-mesh:
+    radial-gradient(620px circle at 12% 14%, rgba(99, 102, 241, 0.28), transparent 60%),
+    radial-gradient(560px circle at 88% 12%, rgba(56, 189, 248, 0.18), transparent 60%),
+    radial-gradient(680px circle at 78% 86%, rgba(168, 85, 247, 0.22), transparent 62%),
+    radial-gradient(520px circle at 18% 82%, rgba(236, 72, 153, 0.12), transparent 62%);
+
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-default: rgba(255, 255, 255, 0.15);
+  --border-strong: rgba(255, 255, 255, 0.26);
 
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
@@ -50,17 +62,29 @@
 }
 
 [data-theme='light'] {
-  --bg-app: #f4f6fb;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #f8fafc;
-  --bg-surface-hover: #eef2f7;
-  --bg-input: #f8fafc;
-  --bg-glass: rgba(255, 255, 255, 0.85);
-  --bg-overlay: rgba(15, 23, 42, 0.45);
+  --bg-app: #eef2f9;
+  --bg-surface: rgba(255, 255, 255, 0.62);
+  --bg-surface-elevated: rgba(255, 255, 255, 0.72);
+  --bg-surface-hover: rgba(15, 23, 42, 0.06);
+  --bg-input: rgba(255, 255, 255, 0.68);
+  --bg-glass: rgba(255, 255, 255, 0.6);
+  --bg-overlay: rgba(15, 23, 42, 0.28);
+
+  --glass-blur: blur(26px) saturate(190%);
+  --glass-blur-sm: blur(18px) saturate(175%);
+  --glass-blur-lg: blur(36px) saturate(210%);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-highlight-strong: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+
+  --ambient-mesh:
+    radial-gradient(640px circle at 10% 10%, rgba(99, 102, 241, 0.22), transparent 58%),
+    radial-gradient(560px circle at 90% 14%, rgba(56, 189, 248, 0.22), transparent 58%),
+    radial-gradient(700px circle at 82% 88%, rgba(168, 85, 247, 0.18), transparent 62%),
+    radial-gradient(560px circle at 16% 85%, rgba(244, 114, 182, 0.14), transparent 60%);
 
   --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-default: rgba(15, 23, 42, 0.14);
-  --border-strong: rgba(15, 23, 42, 0.24);
+  --border-default: rgba(15, 23, 42, 0.13);
+  --border-strong: rgba(15, 23, 42, 0.22);
 
   --text-primary: #0f172a;
   --text-secondary: #475569;
@@ -112,6 +136,24 @@ body {
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
   overflow-x: hidden;
+  position: relative;
+}
+
+/* Ambient color mesh layer so Apple frosted glass surfaces refract real depth */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--ambient-mesh);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
 }
 
 button,
@@ -190,6 +232,9 @@ a {
   background: var(--bg-surface-elevated);
   border-color: var(--border-default);
   color: var(--text-primary);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  box-shadow: var(--glass-highlight);
 }
 
 .btn-secondary:hover:not(:disabled) {
@@ -260,6 +305,8 @@ a {
   font-size: 14px;
   color: var(--text-primary);
   outline: none;
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 

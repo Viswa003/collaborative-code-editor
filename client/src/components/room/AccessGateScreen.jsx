@@ -29,7 +29,7 @@ export function AccessGateScreen({
           <div className="brand-mark">
             <CodeLogoIcon size={18} />
           </div>
-          <span>CoCoEd</span>
+          <span>Coled</span>
         </div>
 
         {gate.status === 'waiting' && (

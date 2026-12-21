@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback, useState, useMemo } from 'react';
 import AceEditor from 'react-ace';
 
 // Import Ace modes for every supported language
@@ -38,16 +38,8 @@ const ACE_MODE_ALIASES = {
   go: 'golang',
 };
 
-function escapeHtml(str = '') {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 function hexToRgba(hex = '#6366f1', alpha = 0.22) {
-  const clean = hex.replace('#', '');
+  const clean = String(hex).replace('#', '');
   if (clean.length !== 6) return `rgba(99, 102, 241, ${alpha})`;
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
@@ -74,125 +66,179 @@ export function CodeEditorPane({
   onRunShortcut,
   onSnapshotShortcut,
 }) {
+  const canvasRef = useRef(null);
   const editorRef = useRef(null);
-  const markerIdRef = useRef(null);
-  const cursorsRef = useRef([]);
-  const typingSetRef = useRef(new Set());
+  const [editorReady, setEditorReady] = useState(false);
+  const [overlayItems, setOverlayItems] = useState([]);
+  const [gutterWidth, setGutterWidth] = useState(44);
 
   const language = activeFile?.language || 'javascript';
   const aceMode = ACE_MODE_ALIASES[language] || language;
   const code = activeFile?.content ?? '';
 
   const lineCount = code.split('\n').length;
-  const activeTypers = typingUsers.filter((t) => t.target === 'editor');
-  const activeCursors = Object.values(remoteCursors || {}).filter(
-    (c) => c.fileId === activeFile?.fileId
+  const activeTypers = useMemo(
+    () => typingUsers.filter((t) => t.target === 'editor'),
+    [typingUsers]
+  );
+  const typingUsernames = useMemo(
+    () => new Set(activeTypers.map((t) => t.username)),
+    [activeTypers]
+  );
+  const activeCursors = useMemo(
+    () =>
+      Object.values(remoteCursors || {}).filter(
+        (c) => c.fileId === activeFile?.fileId
+      ),
+    [remoteCursors, activeFile?.fileId]
   );
 
-  // Keep refs in sync for the Ace dynamic marker renderer
-  useEffect(() => {
-    cursorsRef.current = activeCursors;
-    typingSetRef.current = new Set(activeTypers.map((t) => t.username));
+  // Compute screen-space coordinates for remote cursors, selections, line highlights & inline line tags
+  const recomputeOverlay = useCallback(() => {
     const editor = editorRef.current?.editor;
-    if (editor) {
-      editor.renderer.updateFrontMarkers();
-    }
-  }, [activeCursors, activeTypers]);
+    const container = canvasRef.current;
+    if (!editor || !container) return;
 
-  const attachRemoteCursorMarker = useCallback((editor) => {
-    if (!editor) return;
+    const renderer = editor.renderer;
     const session = editor.getSession();
+    if (!renderer || !session) return;
 
-    if (markerIdRef.current !== null) {
-      session.removeMarker(markerIdRef.current);
-      markerIdRef.current = null;
-    }
+    const containerRect = container.getBoundingClientRect();
+    const layerConfig = renderer.layerConfig;
+    const lineHeight = layerConfig.lineHeight || Math.round(fontSize * 1.5);
+    const charWidth = layerConfig.characterWidth || fontSize * 0.6;
+    const maxRow = Math.max(0, session.getLength() - 1);
+    const currentGutterWidth = renderer.$gutterLayer?.gutterWidth || 44;
+    setGutterWidth(currentGutterWidth);
 
-    const customMarker = {
-      update(html, markerLayer, _session, config) {
-        const list = cursorsRef.current || [];
-        if (!list.length) return;
+    const items = [];
 
-        const maxRow = Math.max(0, _session.getLength() - 1);
+    // Group usernames by line so inline end-of-line tags never overlap on the same line
+    const usersByRow = new Map();
 
-        list.forEach((cursor) => {
-          const rawRow = Math.max(0, (Number(cursor.row) || 1) - 1);
-          const row = Math.min(rawRow, maxRow);
-          const lineLen = _session.getLine(row)?.length || 0;
-          const col = Math.min(Math.max(0, (Number(cursor.column) || 1) - 1), lineLen);
-          const color = cursor.color || '#6366f1';
-          const safeName = escapeHtml(cursor.username);
-          const isTyping = typingSetRef.current.has(cursor.username);
+    activeCursors.forEach((cursor) => {
+      const docRow = Math.min(Math.max(0, (Number(cursor.row) || 1) - 1), maxRow);
+      const lineText = session.getLine(docRow) || '';
+      const docCol = Math.min(
+        Math.max(0, (Number(cursor.column) || 1) - 1),
+        lineText.length
+      );
+      const color = cursor.color || '#6366f1';
+      const isTyping = typingUsernames.has(cursor.username);
 
-          // Optional remote text selection highlight
-          const sel = cursor.selection;
-          if (
-            sel &&
-            (sel.startRow !== sel.endRow || sel.startColumn !== sel.endColumn)
-          ) {
-            const sRow = Math.min(Math.max(0, sel.startRow - 1), maxRow);
-            const eRow = Math.min(Math.max(0, sel.endRow - 1), maxRow);
-            const sCol = Math.max(0, sel.startColumn - 1);
-            const eCol = Math.max(0, sel.endColumn - 1);
+      const coords = renderer.textToScreenCoordinates(docRow, docCol);
+      const endCoords = renderer.textToScreenCoordinates(docRow, lineText.length);
+      const top = coords.pageY - containerRect.top;
+      const left = coords.pageX - containerRect.left;
+      const lineEndLeft = endCoords.pageX - containerRect.left;
 
-            for (let r = sRow; r <= eRow; r += 1) {
-              const rLen = _session.getLine(r)?.length || 0;
-              const startC = r === sRow ? Math.min(sCol, rLen) : 0;
-              const endC = r === eRow ? Math.min(eCol, rLen) : rLen;
-              const startPx = markerLayer.$getScreenLeft({ row: r, column: startC }, config);
-              const topPx = (r - config.firstRow) * config.lineHeight;
-              const widthPx = Math.max(
-                4,
-                (endC - startC) * config.characterWidth
-              );
-              if (r >= config.firstRow && r <= config.lastRow) {
-                html.push(
-                  `<div class="remote-selection" style="top:${topPx}px;left:${startPx}px;width:${widthPx}px;height:${config.lineHeight}px;background:${hexToRgba(color, 0.24)};"></div>`
-                );
-              }
-            }
-          }
+      const visible =
+        top + lineHeight >= -24 && top <= containerRect.height + 24;
 
-          // Convert document row/col to screen coordinates
-          const screenPos = _session.documentToScreenPosition(row, col);
-          if (screenPos.row < config.firstRow - 1 || screenPos.row > config.lastRow + 1) {
-            return;
-          }
+      if (!visible) return;
 
-          const top = (screenPos.row - config.firstRow) * config.lineHeight;
-          const left = markerLayer.$getScreenLeft(screenPos, config);
-          const height = config.lineHeight;
+      // Compute selection rectangles if teammate is selecting text
+      const selections = [];
+      const sel = cursor.selection;
+      if (
+        sel &&
+        (sel.startRow !== sel.endRow || sel.startColumn !== sel.endColumn)
+      ) {
+        const sRow = Math.min(Math.max(0, sel.startRow - 1), maxRow);
+        const eRow = Math.min(Math.max(0, sel.endRow - 1), maxRow);
+        const sCol = Math.max(0, sel.startColumn - 1);
+        const eCol = Math.max(0, sel.endColumn - 1);
 
-          // If cursor is on very first visible row, place label neatly inside/below top edge so it's never clipped
-          const labelBelow = screenPos.row === config.firstRow && top < 18;
-          const labelClass = labelBelow ? 'remote-cursor-label below' : 'remote-cursor-label above';
-          const typingDot = isTyping
-            ? `<span class="remote-cursor-typing">...</span>`
-            : '';
-
-          html.push(
-            `<div class="remote-cursor-wrapper" style="top:${top}px;left:${left}px;height:${height}px;">` +
-              `<div class="remote-cursor-caret" style="background:${color};height:${height}px;box-shadow:0 0 8px ${hexToRgba(color, 0.65)};"></div>` +
-              `<div class="${labelClass}" style="background:${color};">${safeName}${typingDot}</div>` +
-            `</div>`
+        for (let r = sRow; r <= eRow; r += 1) {
+          const rText = session.getLine(r) || '';
+          const cStart = r === sRow ? Math.min(sCol, rText.length) : 0;
+          const cEnd = r === eRow ? Math.min(eCol, rText.length) : rText.length;
+          const pStart = renderer.textToScreenCoordinates(r, cStart);
+          const pEnd = renderer.textToScreenCoordinates(r, cEnd);
+          const selTop = pStart.pageY - containerRect.top;
+          if (selTop + lineHeight < 0 || selTop > containerRect.height) continue;
+          const selLeft = pStart.pageX - containerRect.left;
+          const selWidth = Math.max(
+            charWidth * 0.6,
+            pEnd.pageX - pStart.pageX
           );
-        });
-      },
-    };
+          selections.push({
+            key: `${cursor.username}-sel-${r}`,
+            top: selTop,
+            left: selLeft,
+            width: selWidth,
+            height: lineHeight,
+          });
+        }
+      }
 
-    markerIdRef.current = session.addDynamicMarker(customMarker, true);
-  }, []);
+      const existingOnRow = usersByRow.get(docRow) || [];
+      existingOnRow.push({ username: cursor.username, color, isTyping });
+      usersByRow.set(docRow, existingOnRow);
 
-  // Re-attach dynamic marker when switching files (new session)
+      items.push({
+        username: cursor.username,
+        color,
+        isTyping,
+        docRow,
+        docCol,
+        top,
+        left,
+        lineHeight,
+        lineEndLeft,
+        labelBelow: top < 22,
+        selections,
+        showInlineTag: false,
+        inlineUsers: [],
+      });
+    });
+
+    // Mark the first item on each line to render the combined inline end-of-line tag
+    const seenRows = new Set();
+    items.forEach((item) => {
+      if (!seenRows.has(item.docRow)) {
+        seenRows.add(item.docRow);
+        item.showInlineTag = true;
+        item.inlineUsers = usersByRow.get(item.docRow) || [];
+      }
+    });
+
+    setOverlayItems(items);
+  }, [activeCursors, typingUsernames, fontSize]);
+
+  // Keep overlay synced on data updates
+  useEffect(() => {
+    const raf = requestAnimationFrame(recomputeOverlay);
+    return () => cancelAnimationFrame(raf);
+  }, [recomputeOverlay, code, wordWrap, activeFile?.fileId, editorReady]);
+
+  // Keep overlay synced on scroll, resize, and Ace re-renders
+  const bindEditorEvents = useCallback(
+    (editor) => {
+      if (!editor) return;
+      const sync = () => requestAnimationFrame(recomputeOverlay);
+      editor.renderer.on('afterRender', sync);
+      editor.getSession().on('changeScrollTop', sync);
+      editor.getSession().on('changeScrollLeft', sync);
+      window.addEventListener('resize', sync);
+      return () => {
+        editor.renderer.off('afterRender', sync);
+        editor.getSession().off('changeScrollTop', sync);
+        editor.getSession().off('changeScrollLeft', sync);
+        window.removeEventListener('resize', sync);
+      };
+    },
+    [recomputeOverlay]
+  );
+
   useEffect(() => {
     const editor = editorRef.current?.editor;
-    if (editor) {
-      attachRemoteCursorMarker(editor);
-      editor.renderer.updateFrontMarkers();
-    }
-  }, [activeFile?.fileId, attachRemoteCursorMarker]);
+    if (!editor || !editorReady) return undefined;
+    return bindEditorEvents(editor);
+  }, [activeFile?.fileId, editorReady, bindEditorEvents]);
 
   const emitSelectionAndCursor = (selection) => {
+    if (!selection) return;
     const pos = selection.getCursor();
     const range = selection.getRange();
     const hasSelection =
@@ -210,6 +256,13 @@ export function CodeEditorPane({
           }
         : null
     );
+  };
+
+  const handleAceChange = (newValue) => {
+    const editor = editorRef.current?.editor;
+    const pos = editor?.getCursorPosition();
+    const cursor = pos ? { row: pos.row + 1, column: pos.column + 1 } : null;
+    onCodeChange?.(newValue, cursor);
   };
 
   return (
@@ -272,19 +325,20 @@ export function CodeEditorPane({
         </div>
       </div>
 
-      <div className="editor-canvas">
+      <div className="editor-canvas" ref={canvasRef}>
         <AceEditor
           ref={editorRef}
           mode={aceMode}
           theme={editorTheme}
           value={code}
-          onLoad={(editor) => {
-            attachRemoteCursorMarker(editor);
+          onLoad={() => {
+            setEditorReady(true);
+            requestAnimationFrame(recomputeOverlay);
           }}
-          onChange={onCodeChange}
+          onChange={handleAceChange}
           onCursorChange={(selection) => emitSelectionAndCursor(selection)}
           onSelectionChange={(selection) => emitSelectionAndCursor(selection)}
-          name="cocoed-ace-editor"
+          name="coled-ace-editor"
           width="100%"
           height="100%"
           fontSize={fontSize}
@@ -315,6 +369,98 @@ export function CodeEditorPane({
             },
           ]}
         />
+
+        {/* Unclipped Remote Cursor, Line Highlight & Inline Editor Name Overlay */}
+        <div className="remote-cursors-overlay" aria-hidden="true">
+          {overlayItems.map((item) => (
+            <React.Fragment key={item.username}>
+              {/* Colored active-line tint + left gutter bar showing who is on this line */}
+              <div
+                className={`remote-line-highlight ${item.isTyping ? 'typing' : ''}`}
+                style={{
+                  top: item.top,
+                  left: gutterWidth,
+                  height: item.lineHeight,
+                  background: hexToRgba(item.color, item.isTyping ? 0.14 : 0.08),
+                  borderLeftColor: item.color,
+                }}
+              />
+
+              {/* Remote selection rectangles */}
+              {item.selections.map((sel) => (
+                <div
+                  key={sel.key}
+                  className="remote-selection"
+                  style={{
+                    top: sel.top,
+                    left: sel.left,
+                    width: sel.width,
+                    height: sel.height,
+                    background: hexToRgba(item.color, 0.26),
+                  }}
+                />
+              ))}
+
+              {/* Blinking colored caret + floating name pill right above the cursor */}
+              <div
+                className="remote-cursor-wrapper"
+                style={{
+                  top: item.top,
+                  left: item.left,
+                  height: item.lineHeight,
+                }}
+              >
+                <div
+                  className="remote-cursor-caret"
+                  style={{
+                    background: item.color,
+                    height: item.lineHeight,
+                    boxShadow: `0 0 8px ${hexToRgba(item.color, 0.7)}`,
+                  }}
+                />
+                <div
+                  className={`remote-cursor-label ${item.labelBelow ? 'below' : 'above'}`}
+                  style={{ background: item.color }}
+                >
+                  {item.username}
+                  {item.isTyping && (
+                    <span className="remote-cursor-typing"> editing...</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Inline end-of-line pill showing who is editing this exact line */}
+              {item.showInlineTag && (
+                <div
+                  className="remote-inline-line-tags"
+                  style={{
+                    top: item.top,
+                    left: Math.max(gutterWidth + 12, item.lineEndLeft + 18),
+                    height: item.lineHeight,
+                  }}
+                >
+                  {item.inlineUsers.map((u) => (
+                    <span
+                      key={u.username}
+                      className={`remote-inline-tag ${u.isTyping ? 'typing' : ''}`}
+                      style={{
+                        color: u.color,
+                        background: hexToRgba(u.color, 0.14),
+                        borderColor: hexToRgba(u.color, 0.35),
+                      }}
+                    >
+                      <span
+                        className="remote-inline-dot"
+                        style={{ background: u.color }}
+                      />
+                      {u.isTyping ? `${u.username} editing` : u.username}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
       </div>
 
       <div className="editor-statusbar">
@@ -345,7 +491,7 @@ export function CodeEditorPane({
                   display: 'inline-block',
                 }}
               />
-              {c.username} {c.row}:{c.column}
+              {c.username} Ln {c.row}:{c.column}
             </span>
           ))}
         </div>

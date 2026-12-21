@@ -4,13 +4,13 @@ const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('cocoed-theme');
+    const saved = localStorage.getItem('coled-theme');
     return saved === 'light' || saved === 'dark' ? saved : 'dark';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('cocoed-theme', theme);
+    localStorage.setItem('coled-theme', theme);
   }, [theme]);
 
   const toggleTheme = useCallback(() => {

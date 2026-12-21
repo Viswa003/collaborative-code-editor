@@ -15,7 +15,7 @@ function AppRoutes() {
     return (
       <div className="app-loader">
         <div className="spinner" />
-        <span>Loading CoCoEd...</span>
+        <span>Loading Coled...</span>
       </div>
     );
   }

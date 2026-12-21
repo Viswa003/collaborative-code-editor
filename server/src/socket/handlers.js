@@ -458,18 +458,39 @@ function registerSocketHandlers(io) {
 
     socket.on('leaveRoom', handleLeave);
 
-    socket.on('codeChange', ({ roomId, fileId, content } = {}) => {
+    socket.on('codeChange', ({ roomId, fileId, content, cursor } = {}) => {
       const conn = roomStore.getConnection(socket.id);
       const targetRoom = String(roomId || conn?.roomId || '').toUpperCase();
       if (!conn || !targetRoom || !fileId || typeof content !== 'string') return;
 
       const updatedBy = conn.username;
+      const normalizedCursor = cursor
+        ? {
+            row: Number(cursor.row) || 1,
+            column: Number(cursor.column) || 1,
+          }
+        : null;
+
       socket.to(targetRoom).emit('codeUpdated', {
         fileId,
         content,
         updatedBy,
+        updatedByColor: conn.color,
+        cursor: normalizedCursor,
         updatedAt: new Date().toISOString(),
       });
+
+      if (normalizedCursor) {
+        socket.to(targetRoom).emit('cursorUpdated', {
+          username: conn.username,
+          color: conn.color,
+          fileId,
+          row: normalizedCursor.row,
+          column: normalizedCursor.column,
+          selection: null,
+          updatedAt: Date.now(),
+        });
+      }
 
       scheduleFileSave(io, targetRoom, fileId, content, updatedBy);
     });

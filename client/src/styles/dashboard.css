@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-app);
+  background: transparent;
 }
 
 .dash-header {
@@ -15,8 +15,10 @@
   justify-content: space-between;
   padding: 0 28px;
   background: var(--bg-glass);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: var(--glass-blur-lg);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
+  border-bottom: 1px solid var(--border-default);
+  box-shadow: var(--glass-highlight);
 }
 
 .dash-brand {
@@ -41,7 +43,10 @@
   padding: 4px 12px 4px 5px;
   border-radius: var(--radius-pill);
   background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-subtle);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--glass-highlight);
   font-size: 13px;
   font-weight: 500;
 }
@@ -93,12 +98,15 @@
 
 .stat-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: 16px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
 }
 
 .stat-label {
@@ -135,8 +143,11 @@
   margin-bottom: 20px;
   padding: 14px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
 }
 
 .dash-search-wrap {
@@ -188,17 +199,21 @@
   display: flex;
   flex-direction: column;
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   padding: 18px;
-  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  box-shadow: var(--shadow-sm), var(--glass-highlight);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
   animation: fadeIn 200ms ease;
 }
 
 .room-card:hover {
   transform: translateY(-2px);
+  background: var(--bg-surface-elevated);
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md), var(--glass-highlight-strong);
 }
 
 .room-card-top {
@@ -314,8 +329,11 @@
   text-align: center;
   padding: 60px 24px;
   background: var(--bg-surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px dashed var(--border-default);
   border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight);
 }
 
 .empty-state h3 {

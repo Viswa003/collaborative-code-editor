@@ -22,8 +22,10 @@
   padding: 10px 12px 10px 14px;
   border-radius: var(--radius-md);
   background: var(--bg-surface-elevated);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-default);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md), var(--glass-highlight);
   font-size: 13px;
   color: var(--text-primary);
   animation: fadeIn 180ms ease;
@@ -59,7 +61,8 @@
   inset: 0;
   z-index: 1000;
   background: var(--bg-overlay);
-  backdrop-filter: blur(6px);
+  backdrop-filter: var(--glass-blur-sm);
+  -webkit-backdrop-filter: var(--glass-blur-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,9 +73,11 @@
 .modal-card {
   width: 100%;
   background: var(--bg-surface);
+  backdrop-filter: var(--glass-blur-lg);
+  -webkit-backdrop-filter: var(--glass-blur-lg);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), var(--glass-highlight-strong);
   display: flex;
   flex-direction: column;
   max-height: 88vh;

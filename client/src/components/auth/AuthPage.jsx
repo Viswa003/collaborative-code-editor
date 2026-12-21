@@ -72,7 +72,7 @@ export function AuthPage() {
             <CodeLogoIcon size={19} />
           </div>
           <div className="auth-brand-text">
-            <span className="auth-brand-name">CoCoEd</span>
+            <span className="auth-brand-name">Coled</span>
             <span className="auth-brand-tag">Real-time Collaborative IDE</span>
           </div>
         </div>
@@ -138,7 +138,7 @@ export function AuthPage() {
             <div className="brand-mark">
               <CodeLogoIcon size={18} />
             </div>
-            <span>CoCoEd</span>
+            <span>Coled</span>
           </div>
 
           <h2 className="auth-card-title">{isLogin ? 'Welcome back' : 'Create account'}</h2>
@@ -229,7 +229,7 @@ export function AuthPage() {
           </form>
 
           <p className="auth-footer-note">
-            {isLogin ? "New to CoCoEd? " : 'Already have an account? '}
+            {isLogin ? "New to Coled? " : 'Already have an account? '}
             <button
               type="button"
               className="auth-link-btn"

@@ -24,7 +24,7 @@ function buildJsSandboxDoc(code, runId) {
 <html><body><script>
 (function() {
   const runId = ${JSON.stringify(runId)};
-  const send = (level, text) => parent.postMessage({ source: 'cocoed-runner', runId, level, text }, '*');
+  const send = (level, text) => parent.postMessage({ source: 'coled-runner', runId, level, text }, '*');
   const fmt = (val) => {
     if (typeof val === 'string') return val;
     if (val === undefined) return 'undefined';
@@ -48,7 +48,7 @@ function buildJsSandboxDoc(code, runId) {
     send('error', err && err.stack ? err.stack : String(err));
   }
   const elapsed = Math.round((performance.now() - start) * 100) / 100;
-  parent.postMessage({ source: 'cocoed-runner-done', runId, elapsed }, '*');
+  parent.postMessage({ source: 'coled-runner-done', runId, elapsed }, '*');
 })();
 </script></body></html>`;
 }
@@ -109,10 +109,10 @@ export function RoomPage() {
 
   // Editor preferences
   const [editorTheme, setEditorTheme] = useState(
-    () => localStorage.getItem('cocoed-editor-theme') || (theme === 'dark' ? 'one_dark' : 'github')
+    () => localStorage.getItem('coled-editor-theme') || (theme === 'dark' ? 'one_dark' : 'github')
   );
   const [fontSize, setFontSize] = useState(
-    () => Number(localStorage.getItem('cocoed-font-size')) || 14
+    () => Number(localStorage.getItem('coled-font-size')) || 14
   );
   const [wordWrap, setWordWrap] = useState(false);
 
@@ -158,10 +158,10 @@ export function RoomPage() {
 
   // Persist editor prefs
   useEffect(() => {
-    localStorage.setItem('cocoed-editor-theme', editorTheme);
+    localStorage.setItem('coled-editor-theme', editorTheme);
   }, [editorTheme]);
   useEffect(() => {
-    localStorage.setItem('cocoed-font-size', String(fontSize));
+    localStorage.setItem('coled-font-size', String(fontSize));
   }, [fontSize]);
 
   // Sandbox runner message listener
@@ -169,9 +169,9 @@ export function RoomPage() {
     const onMessage = (event) => {
       const data = event.data;
       if (!data || data.runId !== activeRunIdRef.current) return;
-      if (data.source === 'cocoed-runner') {
+      if (data.source === 'coled-runner') {
         setLogs((prev) => [...prev, { level: data.level, text: data.text }]);
-      } else if (data.source === 'cocoed-runner-done') {
+      } else if (data.source === 'coled-runner-done') {
         setExecutionTime(data.elapsed);
       }
     };
@@ -313,12 +313,26 @@ export function RoomPage() {
       });
     };
 
-    const onCodeUpdated = ({ fileId, content, updatedBy, updatedAt }) => {
+    const onCodeUpdated = ({ fileId, content, updatedBy, updatedByColor, cursor, updatedAt }) => {
       setFiles((prev) =>
         prev.map((f) =>
           f.fileId === fileId ? { ...f, content, updatedBy, updatedAt } : f
         )
       );
+      if (updatedBy && updatedBy !== user.username && cursor) {
+        setRemoteCursors((prev) => ({
+          ...prev,
+          [updatedBy]: {
+            ...(prev[updatedBy] || {}),
+            username: updatedBy,
+            color: updatedByColor || prev[updatedBy]?.color || '#6366f1',
+            fileId,
+            row: Number(cursor.row) || 1,
+            column: Number(cursor.column) || 1,
+            updatedAt: Date.now(),
+          },
+        }));
+      }
     };
 
     const onSaveStatus = ({ status }) => {
@@ -493,7 +507,7 @@ export function RoomPage() {
   );
 
   const handleCodeChange = useCallback(
-    (newCode) => {
+    (newCode, cursor = null) => {
       if (!activeFile) return;
       setSaveStatus('saving');
       setFiles((prev) =>
@@ -503,6 +517,7 @@ export function RoomPage() {
         roomId,
         fileId: activeFile.fileId,
         content: newCode,
+        cursor,
       });
 
       socket.emit('typingStatus', { roomId, isTyping: true, target: 'editor' });

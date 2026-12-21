@@ -89,7 +89,7 @@ if (fs.existsSync(config.clientDistPath)) {
 } else {
   app.get('/', (req, res) => {
     res.json({
-      name: 'CoCoEd API Server',
+      name: 'Coled API Server',
       version: '2.0.0',
       status: 'running',
       health: '/api/health',
@@ -118,7 +118,7 @@ async function start() {
   }
 
   server.listen(config.port, () => {
-    console.log(`[server] CoCoEd server listening on http://localhost:${config.port}`);
+    console.log(`[server] Coled server listening on http://localhost:${config.port}`);
   });
 }
 

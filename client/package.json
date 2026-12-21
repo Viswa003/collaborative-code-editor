@@ -1,5 +1,5 @@
 {
-  "name": "cocoed-client",
+  "name": "coled-client",
   "version": "2.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "ace-builds": "^1.36.5",
-    "cocoed": "file:..",
     "react": "^18.3.1",
     "react-ace": "^13.0.0",
     "react-dom": "^18.3.1",

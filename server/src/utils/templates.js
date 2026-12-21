@@ -2,7 +2,7 @@ const LANGUAGE_META = {
   javascript: {
     ext: 'js',
     defaultFile: 'index.js',
-    template: `// Welcome to CoCoEd — Collaborative Code Editor\n// Press Ctrl+Enter (or click Run) to execute JavaScript live.\n\nfunction greet(name) {\n  return \`Hello, \${name}! Ready to code together?\`;\n}\n\nconst team = ['Developer', 'Reviewer', 'Designer'];\nteam.forEach((member) => console.log(greet(member)));\n`,
+    template: `// Welcome to Coled — Collaborative Code Editor\n// Press Ctrl+Enter (or click Run) to execute JavaScript live.\n\nfunction greet(name) {\n  return \`Hello, \${name}! Ready to code together?\`;\n}\n\nconst team = ['Developer', 'Reviewer', 'Designer'];\nteam.forEach((member) => console.log(greet(member)));\n`,
   },
   typescript: {
     ext: 'ts',
@@ -12,12 +12,12 @@ const LANGUAGE_META = {
   python: {
     ext: 'py',
     defaultFile: 'main.py',
-    template: `# Python workspace\ndef greet(name: str) -> str:\n    return f"Hello, {name}! Welcome to CoCoEd."\n\nif __name__ == "__main__":\n    for role in ["Backend", "Frontend", "ML"]:\n        print(greet(role))\n`,
+    template: `# Python workspace\ndef greet(name: str) -> str:\n    return f"Hello, {name}! Welcome to Coled."\n\nif __name__ == "__main__":\n    for role in ["Backend", "Frontend", "ML"]:\n        print(greet(role))\n`,
   },
   html: {
     ext: 'html',
     defaultFile: 'index.html',
-    template: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8" />\n  <title>Live Preview</title>\n  <style>\n    body {\n      margin: 0;\n      min-height: 100vh;\n      display: grid;\n      place-items: center;\n      font-family: system-ui, sans-serif;\n      background: linear-gradient(135deg, #0f172a, #1e1b4b);\n      color: #f8fafc;\n    }\n    .card {\n      padding: 2rem 2.5rem;\n      border-radius: 16px;\n      background: rgba(255, 255, 255, 0.08);\n      border: 1px solid rgba(255, 255, 255, 0.16);\n      text-align: center;\n    }\n    button {\n      margin-top: 1rem;\n      padding: 0.65rem 1.25rem;\n      border: none;\n      border-radius: 8px;\n      background: #6366f1;\n      color: white;\n      font-weight: 600;\n      cursor: pointer;\n    }\n  </style>\n</head>\n<body>\n  <div class="card">\n    <h1>Hello from CoCoEd ✨</h1>\n    <p>Edit this HTML/CSS/JS and click Run to preview live.</p>\n    <button onclick="document.getElementById('count').textContent++">\n      Clicks: <span id="count">0</span>\n    </button>\n  </div>\n</body>\n</html>\n`,
+    template: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8" />\n  <title>Live Preview</title>\n  <style>\n    body {\n      margin: 0;\n      min-height: 100vh;\n      display: grid;\n      place-items: center;\n      font-family: system-ui, sans-serif;\n      background: linear-gradient(135deg, #0f172a, #1e1b4b);\n      color: #f8fafc;\n    }\n    .card {\n      padding: 2rem 2.5rem;\n      border-radius: 16px;\n      background: rgba(255, 255, 255, 0.08);\n      border: 1px solid rgba(255, 255, 255, 0.16);\n      text-align: center;\n    }\n    button {\n      margin-top: 1rem;\n      padding: 0.65rem 1.25rem;\n      border: none;\n      border-radius: 8px;\n      background: #6366f1;\n      color: white;\n      font-weight: 600;\n      cursor: pointer;\n    }\n  </style>\n</head>\n<body>\n  <div class="card">\n    <h1>Hello from Coled ✨</h1>\n    <p>Edit this HTML/CSS/JS and click Run to preview live.</p>\n    <button onclick="document.getElementById('count').textContent++">\n      Clicks: <span id="count">0</span>\n    </button>\n  </div>\n</body>\n</html>\n`,
   },
   css: {
     ext: 'css',
@@ -27,52 +27,52 @@ const LANGUAGE_META = {
   java: {
     ext: 'java',
     defaultFile: 'Main.java',
-    template: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from CoCoEd!");\n    }\n}\n`,
+    template: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Coled!");\n    }\n}\n`,
   },
   c_cpp: {
     ext: 'cpp',
     defaultFile: 'main.cpp',
-    template: `#include <iostream>\n\nint main() {\n    std::cout << "Hello from CoCoEd!" << std::endl;\n    return 0;\n}\n`,
+    template: `#include <iostream>\n\nint main() {\n    std::cout << "Hello from Coled!" << std::endl;\n    return 0;\n}\n`,
   },
   csharp: {
     ext: 'cs',
     defaultFile: 'Program.cs',
-    template: `using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello from CoCoEd!");\n    }\n}\n`,
+    template: `using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello from Coled!");\n    }\n}\n`,
   },
   go: {
     ext: 'go',
     defaultFile: 'main.go',
-    template: `package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("Hello from CoCoEd!")\n}\n`,
+    template: `package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("Hello from Coled!")\n}\n`,
   },
   rust: {
     ext: 'rs',
     defaultFile: 'main.rs',
-    template: `fn main() {\n    println!("Hello from CoCoEd!");\n}\n`,
+    template: `fn main() {\n    println!("Hello from Coled!");\n}\n`,
   },
   ruby: {
     ext: 'rb',
     defaultFile: 'main.rb',
-    template: `def greet(name)\n  "Hello, #{name}! Welcome to CoCoEd."\nend\n\nputs greet("World")\n`,
+    template: `def greet(name)\n  "Hello, #{name}! Welcome to Coled."\nend\n\nputs greet("World")\n`,
   },
   php: {
     ext: 'php',
     defaultFile: 'index.php',
-    template: `<?php\n\nfunction greet($name) {\n    return "Hello, {$name}!";\n}\n\necho greet("CoCoEd") . PHP_EOL;\n`,
+    template: `<?php\n\nfunction greet($name) {\n    return "Hello, {$name}!";\n}\n\necho greet("Coled") . PHP_EOL;\n`,
   },
   swift: {
     ext: 'swift',
     defaultFile: 'main.swift',
-    template: `import Foundation\n\nfunc greet(_ name: String) -> String {\n    return "Hello, \\(name)!"\n}\n\nprint(greet("CoCoEd"))\n`,
+    template: `import Foundation\n\nfunc greet(_ name: String) -> String {\n    return "Hello, \\(name)!"\n}\n\nprint(greet("Coled"))\n`,
   },
   kotlin: {
     ext: 'kt',
     defaultFile: 'Main.kt',
-    template: `fun main() {\n    println("Hello from CoCoEd!")\n}\n`,
+    template: `fun main() {\n    println("Hello from Coled!")\n}\n`,
   },
   json: {
     ext: 'json',
     defaultFile: 'data.json',
-    template: `{\n  "project": "CoCoEd",\n  "version": "2.0.0",\n  "collaborative": true\n}\n`,
+    template: `{\n  "project": "Coled",\n  "version": "2.0.0",\n  "collaborative": true\n}\n`,
   },
   markdown: {
     ext: 'md',

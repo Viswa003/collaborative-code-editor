@@ -1,5 +1,5 @@
 {
-  "name": "cocoed",
+  "name": "coled",
   "version": "2.0.0",
   "description": "Real-time collaborative code editor with multi-file rooms, live preview, chat, presence, and version snapshots.",
   "private": true,
