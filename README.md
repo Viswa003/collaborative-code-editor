@@ -1,70 +1,83 @@
-# Getting Started with Create React App
+# Coled — Real-Time Collaborative Code Editor
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Coled v2 is a refactored, full-stack collaborative IDE built with **React 18 + Vite**, **Node.js + Express**, **Socket.io**, **MongoDB + Mongoose**, and **Ace Editor**.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Authentication & Sessions**: Secure signup/login/logout with `bcryptjs` password hashing, Passport Local strategy, persistent Express sessions, and user color avatars.
+- **Room Lobby Dashboard**: Create public or private rooms with starter templates, join by 6-character code, search and filter by language, view live online counts, and delete rooms you own.
+- **Real-Time Collaborative Editing**: Instant multi-file code sync powered by Socket.io with debounced MongoDB auto-save, live save status indicator, and React 18 StrictMode-safe presence tracking.
+- **Multi-File Workspace**: Create, rename, switch between, delete, and download files right in the room sidebar. File-language detection works automatically from extensions.
+- **17 Languages & 7 Editor Themes**: Full Ace syntax highlighting, live autocomplete, adjustable font size, and word wrap for JavaScript, TypeScript, Python, HTML, CSS, Java, C/C++, C#, Go, Rust, Ruby, PHP, Swift, Kotlin, JSON, Markdown, and SQL.
+- **Sandboxed Code Runner & Live Preview**:
+  - Run **JavaScript** safely in an isolated iframe sandbox with captured `console.log`/`warn`/`error`, return values, stack traces, and execution timing (`Ctrl+Enter`).
+  - Preview **HTML/CSS/JS** live directly in the workspace (automatically combines room CSS & JS files).
+- **Presence & Activity Indicators**: Online developer avatars, host crown badge, active file dots in the sidebar, typing indicators (editor & chat), and remote cursor positions.
+- **Room Chat & Code Snippets**: Persistent real-time chat with timestamps, sender colors, system events, unread badges, Enter-to-send, and one-click code snippet sharing.
+- **Version Snapshots**: Save named checkpoints (`Ctrl+S`) of all files in the room and restore any snapshot for everyone in real time.
+- **Dark & Light Themes**: Full theme toggle across the auth screen, dashboard, and IDE workspace.
 
-### `npm start`
+## Project Structure
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```
+.
+├── package.json              # Root orchestration scripts
+├── .env.example              # Environment variable template
+├── server/
+│   ├── package.json
+│   └── src/
+│       ├── index.js          # Express + Socket.io + MongoDB entry
+│       ├── config/           # env, db, passport
+│       ├── middleware/       # requireAuth
+│       ├── models/           # User, Room
+│       ├── routes/           # authRoutes, roomRoutes
+│       ├── socket/           # roomStore, handlers
+│       └── utils/            # roomId, templates
+└── client/
+    ├── package.json
+    ├── vite.config.js
+    └── src/
+        ├── App.jsx
+        ├── config/           # languages & editor themes
+        ├── context/          # Auth, Theme, Toast
+        ├── services/         # api, socket
+        ├── styles/           # auth, dashboard, room, components
+        └── components/       # auth, dashboard, room, common
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Quick Start
 
-### `npm test`
+### Prerequisites
+- **Node.js** 18+
+- **MongoDB** running locally (default: `mongodb://127.0.0.1:27017/collaborative-code-editor`)
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Setup
 
-### `npm run build`
+1. Install dependencies:
+   ```bash
+   npm install
+   npm run install:all
+   ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+2. (Optional) Copy `.env.example` to `.env` and adjust values as needed.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+3. Start both backend (`:3001`) and frontend (`:5173`) in development mode:
+   ```bash
+   npm run dev
+   ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+4. Or build the client and serve everything from the single Express server (`:3001`):
+   ```bash
+   npm run build
+   npm start
+   ```
 
-### `npm run eject`
+## Keyboard Shortcuts (Inside Room)
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+Enter` / `Cmd+Enter` | Run JavaScript or preview HTML/CSS |
+| `Ctrl+S` / `Cmd+S` | Open Version Snapshots modal |
+| `Enter` (in chat) | Send message |
+| `Shift+Enter` (in chat) | New line |
+| `Esc` | Close active modal |
