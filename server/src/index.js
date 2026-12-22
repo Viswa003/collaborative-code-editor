@@ -16,13 +16,20 @@ const { registerSocketHandlers } = require('./socket/handlers');
 const app = express();
 const server = http.createServer(app);
 
+if (config.isProd) {
+  // Required behind Render/Railway/Nginx HTTPS reverse proxies so secure cookies work
+  app.set('trust proxy', 1);
+}
+
+const cookieSameSite = process.env.COOKIE_SAMESITE || (config.isProd ? 'none' : 'lax');
+
 const sessionMiddleware = session({
   secret: config.sessionSecret,
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: cookieSameSite,
     secure: config.isProd,
     maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
   },
