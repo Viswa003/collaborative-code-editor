@@ -106,7 +106,11 @@ function handleLogout(req, res, next) {
     if (err) return next(err);
     if (req.session) {
       req.session.destroy(() => {
-        res.clearCookie('connect.sid');
+        res.clearCookie('connect.sid', {
+          httpOnly: true,
+          sameSite: process.env.COOKIE_SAMESITE || (process.env.NODE_ENV === 'production' ? 'none' : 'lax'),
+          secure: process.env.NODE_ENV === 'production',
+        });
         return res.json({ status: 'success' });
       });
     } else {

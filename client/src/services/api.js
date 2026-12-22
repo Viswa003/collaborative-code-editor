@@ -1,4 +1,7 @@
+const API_BASE = (import.meta.env.VITE_SERVER_URL || '').replace(/\/$/, '');
+
 async function request(url, options = {}) {
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url}`;
   const config = {
     credentials: 'include',
     headers: {
@@ -14,7 +17,7 @@ async function request(url, options = {}) {
 
   let response;
   try {
-    response = await fetch(url, config);
+    response = await fetch(fullUrl, config);
   } catch {
     throw new Error('Cannot reach server. Make sure the backend is running.');
   }

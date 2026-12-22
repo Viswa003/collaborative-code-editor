@@ -1,0 +1,17 @@
+# Netlify configuration for Coled frontend
+# The Express + Socket.io backend must be hosted on a persistent Node host (e.g. Render / Railway).
+# Set VITE_SERVER_URL in Netlify Site Settings -> Environment variables to your backend URL.
+
+[build]
+  base = "client"
+  command = "npm install && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# SPA fallback so refreshing /rooms or /room/ABC123 works on Netlify
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
